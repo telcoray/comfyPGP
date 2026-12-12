@@ -32,8 +32,7 @@ plain-language explanation, so you never have to guess what an option means.
 
 ## Verifying downloads
 
-From version 0.5.1, releases are signed with the **Telcoray Github** key, which
-signs the releases of all Telcoray projects:
+From version 0.5.1, releases are signed with the **Telcoray Github** key:
 
 ```
 B7E1 8129 21B3 2E65 3349  581F C972 2CF9 41EA 4C91
