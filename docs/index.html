@@ -32,7 +32,7 @@
       <h1>Private messages, even if you’ve never used PGP</h1>
       <p>comfyPGP locks messages and files so only the people you choose can open them. Every option is explained in plain language.</p>
       <a class="button" href="https://github.com/telcoray/comfyPGP/releases/latest">Download for Windows</a>
-      <p class="note soft">Free and open source. One .exe, about 20 MB, nothing to install.</p>
+      <p class="note soft">Free and open source. One .exe, about 18 MB, nothing to install.</p>
     </div>
     <figure class="shot"><picture>
           <source srcset="img/encrypt-dark.webp" media="(prefers-color-scheme: dark)">
@@ -101,7 +101,7 @@
         <li>Encrypts and signs files as well as text.</li>
         <li>Signs text you want to keep readable, and checks other people’s signatures.</li>
         <li>Keys are Ed25519 / Curve25519, or RSA 4096 when someone asks for it.</li>
-        <li>The cryptography comes from <a href="https://sequoia-pgp.org/">Sequoia PGP</a> and <a href="https://github.com/rpgp/rpgp">rPGP</a>. comfyPGP adds none of its own.</li>
+        <li>The cryptography comes from <a href="https://sequoia-pgp.org/">Sequoia PGP</a> and Windows. comfyPGP adds no cipher of its own.</li>
       </ul>
       <p class="soft">One limit: GnuPG 2.5 and Kleopatra can’t decrypt with a comfyPGP secret key that has no passphrase. Set a passphrase before moving a key there.</p>
     </div>
@@ -118,7 +118,7 @@
           <h3>With GnuPG</h3>
           <p>This checks the file before you run it. Use the file name you downloaded.</p>
           <pre><code>gpg --import telcoray-github.asc
-gpg --verify comfyPGP-0.5.2-windows-x64.exe.asc comfyPGP-0.5.2-windows-x64.exe</code></pre>
+gpg --verify comfyPGP-0.5.3-windows-x64.exe.asc comfyPGP-0.5.3-windows-x64.exe</code></pre>
         </div>
         <div>
           <h3>With a comfyPGP you already trust</h3>

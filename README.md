@@ -50,7 +50,7 @@ signature next to it is found automatically. You should see
 
 ```
 gpg --import telcoray-github.asc
-gpg --verify comfyPGP-0.5.1-windows-x64.exe.asc comfyPGP-0.5.1-windows-x64.exe
+gpg --verify comfyPGP-0.5.3-windows-x64.exe.asc comfyPGP-0.5.3-windows-x64.exe
 ```
 
 Check that the fingerprint above matches the one comfyPGP or GnuPG shows.
