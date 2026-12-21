@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>comfyPGP: private messages, without the headache</title>
+  <meta name="description" content="A friendly OpenPGP app for Windows, made for people who have never used PGP.">
+  <meta property="og:title" content="comfyPGP">
+  <meta property="og:description" content="A friendly OpenPGP app for Windows, made for people who have never used PGP.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://telcoray.github.io/comfyPGP/">
+  <meta property="og:image" content="https://telcoray.github.io/comfyPGP/img/social.png">
+  <link rel="canonical" href="https://telcoray.github.io/comfyPGP/">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="icon.svg" width="36" height="36" alt="">comfyPGP</a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#verify">Check your download</a>
+      <a href="https://github.com/telcoray/comfyPGP">Source code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Private messages, even if you’ve never used PGP</h1>
+      <p>comfyPGP locks messages and files so only the people you choose can open them. Every option is explained in plain language.</p>
+      <a class="button" href="https://github.com/telcoray/comfyPGP/releases/latest">Download for Windows</a>
+      <p class="note soft">Free and open source. One .exe, about 20 MB, nothing to install.</p>
+    </div>
+    <figure class="shot"><picture>
+          <source srcset="img/encrypt-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="img/encrypt.webp" width="1120" height="945" alt="The Encrypt tab: a message from Me to Alex, ready to be encrypted and signed.">
+        </picture></figure>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>PGP in one minute</h2>
+      <div class="idea">
+        <div>
+          <h3>The public key is for sharing</h3>
+          <p>Give it to anyone. People use it to lock messages for you and to check your signature.</p>
+        </div>
+        <div>
+          <h3>The secret key stays with you</h3>
+          <p>It opens the messages locked for you, and it signs the ones you send. Never share it, and protect it with a passphrase.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>From first key to first secret message</h2>
+      <div class="step">
+        <div>
+          <h3>1. Create your key</h3>
+          <p>The recommended choices are already selected. Name and email are optional.</p>
+        </div>
+        <figure class="shot"><picture>
+          <source srcset="img/newkey-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="img/newkey.webp" width="1120" height="1140" alt="The New key tab, with the Modern key type recommended and selected." loading="lazy">
+        </picture></figure>
+      </div>
+      <div class="step">
+        <div>
+          <h3>2. Add your contacts</h3>
+          <p>Save each person’s public key once, under a name you recognise. Then pick them from a list whenever you write.</p>
+        </div>
+        <figure class="shot"><picture>
+          <source srcset="img/contacts-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="img/contacts.webp" width="1120" height="690" alt="The Contacts tab, listing Alex and Sam from the book club." loading="lazy">
+        </picture></figure>
+      </div>
+      <div class="step">
+        <div>
+          <h3>3. Write, send, read</h3>
+          <p>Copy the encrypted text into any email or chat. When a reply arrives, paste it in: comfyPGP finds the right key, opens the message and tells you who signed it.</p>
+        </div>
+        <figure class="shot"><picture>
+          <source srcset="img/decrypt-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="img/decrypt.webp" width="1120" height="1390" alt="The Decrypt tab: a decrypted reply with a green box saying Signed by Alex." loading="lazy">
+        </picture></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Good to know</h2>
+      <ul>
+        <li>Works with GnuPG, Kleopatra, Thunderbird and other OpenPGP apps.</li>
+        <li>No account and no server. Your keys and contacts are saved on your PC.</li>
+        <li>Encrypts and signs files as well as text.</li>
+        <li>Signs text you want to keep readable, and checks other people’s signatures.</li>
+        <li>Keys are Ed25519 / Curve25519, or RSA 4096 when someone asks for it.</li>
+        <li>The cryptography comes from <a href="https://sequoia-pgp.org/">Sequoia PGP</a> and <a href="https://github.com/rpgp/rpgp">rPGP</a>. comfyPGP adds none of its own.</li>
+      </ul>
+      <p class="soft">One limit: GnuPG 2.5 and Kleopatra can’t decrypt with a comfyPGP secret key that has no passphrase. Set a passphrase before moving a key there.</p>
+    </div>
+  </section>
+
+  <section id="verify">
+    <div class="wrap">
+      <h2>Check your download</h2>
+      <p>Windows may say it “protected your PC”, because comfyPGP has no paid code-signing certificate. The release is signed with PGP instead, by the <a href="https://github.com/telcoray/comfyPGP/blob/main/telcoray-github.asc">Telcoray Github key</a>. Its fingerprint is:</p>
+      <p class="fingerprint">B7E1 8129 21B3 2E65 3349 581F C972 2CF9 41EA 4C91</p>
+      <p>Download the .exe and the .asc file next to it, and keep them in the same folder.</p>
+      <div class="ways">
+        <div>
+          <h3>With GnuPG</h3>
+          <p>This checks the file before you run it. Use the file name you downloaded.</p>
+          <pre><code>gpg --import telcoray-github.asc
+gpg --verify comfyPGP-0.5.2-windows-x64.exe.asc comfyPGP-0.5.2-windows-x64.exe</code></pre>
+        </div>
+        <div>
+          <h3>With a comfyPGP you already trust</h3>
+          <p>Add the key in Contacts. In Sign &amp; Verify, open Verify, choose “Check a file instead…” and pick the new .exe. You should see “Signed by Telcoray Github”.</p>
+        </div>
+      </div>
+      <a class="button" href="https://github.com/telcoray/comfyPGP/releases/latest">Download for Windows</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>comfyPGP is released under the <a href="https://github.com/telcoray/comfyPGP/blob/main/LICENSE">MIT License</a>. Something not working? <a href="https://github.com/telcoray/comfyPGP/issues">Open an issue</a>. This page has no cookies, scripts or trackers.</p>
+  </div>
+</footer>
+</body>
+</html>
