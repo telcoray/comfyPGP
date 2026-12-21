@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use anyhow::{Result, bail};
+use anyhow::{Result, anyhow, bail};
 use openpgp::cert::prelude::*;
 use openpgp::crypto::Password;
 use openpgp::packet::Signature;
@@ -123,13 +123,14 @@ fn unlock_all(cert: &Cert, passphrase: Option<&str>) -> Result<Cert> {
         if !key.secret().is_encrypted() {
             continue;
         }
-        match key.decrypt_secret(&password) {
-            Ok(key) if ka.primary() => packets.push(key.role_into_primary().into()),
-            Ok(key) => packets.push(key.role_into_subordinate().into()),
-            // Sequoia fails to unlock many keys GnuPG protected: rPGP can,
-            // and it also tells a wrong passphrase.
-            Err(_) => return crate::fallback::unlocked_copy(cert, passphrase),
-        }
+        let key = key
+            .decrypt_secret(&password)
+            .map_err(|_| anyhow!("Wrong passphrase."))?;
+        packets.push(if ka.primary() {
+            key.role_into_primary().into()
+        } else {
+            key.role_into_subordinate().into()
+        });
     }
     Ok(cert.clone().insert_packets(packets)?.0)
 }
