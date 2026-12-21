@@ -103,6 +103,8 @@ The interface is built with [egui](https://github.com/emilk/egui).
 - GnuPG 2.5 (and Kleopatra) cannot use a comfyPGP secret key that has no passphrase:
   it imports it, but then cannot decrypt with it. Keys with a passphrase work: use
   "Set passphrase…" in My keys, then save the secret key again and import that.
+- Messages in GnuPG's own OCB format open only if they are encrypted with AES, which
+  is GnuPG's default. One made with Camellia or Twofish gives an error.
 
 ## License
 
