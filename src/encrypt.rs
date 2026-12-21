@@ -102,17 +102,8 @@ pub fn signer(cert: &Cert, passphrase: Option<&str>) -> Result<KeyPair> {
         let Some(passphrase) = passphrase.filter(|p| !p.is_empty()) else {
             bail!("Enter the passphrase of your key to sign.");
         };
-        match key.clone().decrypt_secret(&Password::from(passphrase)) {
-            Ok(key) => key,
-            // Sequoia fails to unlock many keys GnuPG protected ("Malformed
-            // MPI"): let rPGP unlock them. It also tells a wrong passphrase.
-            Err(_) => {
-                let unlocked = crate::fallback::unlocked_copy(cert, passphrase)?;
-                signing_key(&unlocked)
-                    .filter(|k| k.fingerprint() == key.fingerprint())
-                    .ok_or_else(|| anyhow!("Could not unlock the signing key."))?
-            }
-        }
+        key.decrypt_secret(&Password::from(passphrase))
+            .map_err(|_| anyhow!("Wrong passphrase."))?
     } else {
         key
     };

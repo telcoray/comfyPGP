@@ -84,13 +84,19 @@ cargo test -- --include-ignored
 ## How it works
 
 The OpenPGP logic comes from [Sequoia PGP](https://sequoia-pgp.org/), using its
-Windows CNG backend (the cryptography built into Windows). Keys and messages
-made by GnuPG 2.4+ or Kleopatra sometimes use formats Sequoia cannot handle
-(GnuPG's own OCB encryption, and some passphrase-protected keys): for those,
-[rPGP](https://github.com/rpgp/rpgp) unlocks the key and removes the encryption,
-while signatures are still checked by Sequoia. comfyPGP does not implement any
-cryptography of its own. The interface is built with
-[egui](https://github.com/emilk/egui).
+Windows CNG backend (the cryptography built into Windows).
+
+GnuPG 2.3+ and Kleopatra can encrypt in a format of their own (LibrePGP's "OCB
+Encrypted Data") that Sequoia does not read. For those messages, comfyPGP itself
+reads the layout of the encrypted packet: it splits it into chunks and works out
+the nonce and associated data that go with each one. Sequoia does the rest: it
+decrypts the session key, decrypts every chunk and checks its authentication tag,
+then reads the message inside and checks its signatures. Nothing is shown unless
+every chunk and the final tag are authentic. This code is in
+[src/gnupg_ocb.rs](src/gnupg_ocb.rs). comfyPGP does not implement any cipher,
+hash or signature algorithm of its own.
+
+The interface is built with [egui](https://github.com/emilk/egui).
 
 ## Current limitations
 
@@ -104,5 +110,4 @@ comfyPGP is released under the [MIT License](LICENSE).
 
 It depends on [sequoia-openpgp](https://crates.io/crates/sequoia-openpgp), which
 is licensed under the LGPL-2.0-or-later. If you distribute comfyPGP binaries,
-the LGPL terms apply to that part. It also uses [rPGP](https://crates.io/crates/pgp)
-(MIT or Apache-2.0).
+the LGPL terms apply to that part.

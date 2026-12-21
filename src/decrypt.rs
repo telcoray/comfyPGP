@@ -8,13 +8,13 @@ use openpgp::packet::{PKESK, SKESK};
 use openpgp::parse::Parse;
 use openpgp::parse::stream::{
     DecryptionHelper, DecryptorBuilder, GoodChecksum, MessageLayer, MessageStructure,
-    VerificationError, VerificationHelper,
+    VerificationError, VerificationHelper, VerifierBuilder,
 };
 use openpgp::types::SymmetricAlgorithm;
 use openpgp::{Cert, KeyHandle};
 use sequoia_openpgp as openpgp;
 
-use crate::fallback;
+use crate::gnupg_ocb::OcbMessage;
 use crate::policy::policy;
 
 /// What we could tell about who wrote a decrypted message.
@@ -139,28 +139,13 @@ pub fn decrypt(
     message: &[u8],
     senders: &[Cert],
 ) -> Result<Decrypted> {
-    let error = match decrypt_with_sequoia(cert, passphrase, message, senders) {
-        Ok(decrypted) => return Ok(decrypted),
-        Err(e) => e,
+    // Sequoia does not read GnuPG's own OCB messages: see `gnupg_ocb`.
+    let decrypted = match OcbMessage::parse(message) {
+        Ok(Some(ocb)) => decrypt_gnupg_ocb(cert, passphrase, &ocb, senders),
+        Ok(None) => decrypt_with_sequoia(cert, passphrase, message, senders),
+        Err(e) => Err(e),
     };
-    let text = format!("{error:#}");
-    // Sequoia 2 cannot read GnuPG's own OCB messages, nor unlock some keys
-    // GnuPG protected with a passphrase. rPGP can: see `fallback`.
-    let gnupg_ocb = text.contains("AEAD Encrypted Data");
-    let cannot_unlock = text.contains(WRONG_PASSPHRASE);
-    if !gnupg_ocb && !cannot_unlock {
-        return Err(explain(error));
-    }
-    if !fallback::passphrase_unlocks(cert, passphrase) {
-        bail!("Wrong passphrase.");
-    }
-    fallback::decrypt(cert, passphrase, message, senders).map_err(|e| {
-        if format!("{e:#}").contains("missing key") {
-            anyhow!("This message was not encrypted for this key.")
-        } else {
-            anyhow!("Could not decrypt: {e:#}")
-        }
-    })
+    decrypted.map_err(explain)
 }
 
 fn decrypt_with_sequoia(
@@ -170,20 +155,49 @@ fn decrypt_with_sequoia(
     senders: &[Cert],
 ) -> Result<Decrypted> {
     let policy = policy();
-    let helper = Helper {
-        cert,
-        passphrase: passphrase.map(Password::from),
-        wrong_passphrase: false,
-        senders,
-        signature: SignatureCheck::NotSigned,
-    };
-
+    let helper = Helper::new(cert, passphrase, senders);
     let mut decryptor =
         DecryptorBuilder::from_bytes(message).and_then(|b| b.with_policy(&policy, None, helper))?;
 
     let mut plaintext = Vec::new();
     decryptor.read_to_end(&mut plaintext)?;
     let signature = decryptor.into_helper().signature;
+    Ok(Decrypted {
+        plaintext,
+        signature,
+    })
+}
+
+fn decrypt_gnupg_ocb(
+    cert: &Cert,
+    passphrase: Option<&str>,
+    message: &OcbMessage,
+    senders: &[Cert],
+) -> Result<Decrypted> {
+    let mut helper = Helper::new(cert, passphrase, senders);
+    let mut opened = None;
+    let found = helper.decrypt(&message.pkesks, &[], None, &mut |cipher, key| {
+        let result = message.open(cipher, key);
+        let ok = result.is_ok();
+        opened = Some(result);
+        ok
+    });
+    let packets = match opened {
+        Some(result) => result?,
+        // No session key: wrong passphrase, or not for this key.
+        None => {
+            found?;
+            bail!(NOT_FOR_THIS_KEY);
+        }
+    };
+
+    // Inside is an ordinary OpenPGP message, signed or not.
+    let policy = policy();
+    let mut verifier =
+        VerifierBuilder::from_bytes(&packets).and_then(|b| b.with_policy(&policy, None, helper))?;
+    let mut plaintext = Vec::new();
+    verifier.read_to_end(&mut plaintext)?;
+    let signature = verifier.into_helper().signature;
     Ok(Decrypted {
         plaintext,
         signature,
@@ -215,6 +229,18 @@ struct Helper<'a> {
     wrong_passphrase: bool,
     senders: &'a [Cert],
     signature: SignatureCheck,
+}
+
+impl<'a> Helper<'a> {
+    fn new(cert: &'a Cert, passphrase: Option<&str>, senders: &'a [Cert]) -> Self {
+        Helper {
+            cert,
+            passphrase: passphrase.map(Password::from),
+            wrong_passphrase: false,
+            senders,
+            signature: SignatureCheck::NotSigned,
+        }
+    }
 }
 
 impl VerificationHelper for Helper<'_> {

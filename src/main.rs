@@ -4,7 +4,7 @@
 mod app;
 mod decrypt;
 mod encrypt;
-mod fallback;
+mod gnupg_ocb;
 mod keygen;
 mod policy;
 mod sign;
